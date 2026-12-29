@@ -1,22 +1,18 @@
-
-const express = require("express");
-const cors = require("cors");
 require("dotenv").config();
+const app = require("./app");
+const connectDB = require("./config/db");
 
-const app = express();
-
-// Middleware
-app.use(cors());
-app.use(express.json());
-
-// Test route
-app.get("/", (req, res) => {
-  res.send("Personal Finance System Backend is Running!");
-});
-
-// Start server
 const PORT = process.env.PORT || 5001;
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+async function start() {
+  if (!process.env.JWT_SECRET) {
+    throw new Error("JWT_SECRET is missing. Copy .env.example to .env and fill it in.");
+  }
+  await connectDB(process.env.MONGODB_URI);
+  app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+}
+
+start().catch((err) => {
+  console.error("Could not start the server:", err.message);
+  process.exit(1);
 });
